@@ -169,10 +169,18 @@ export interface Run {
   closing?: { since: number }
 }
 
+/** A stop or a target as a strategy writes it: a price, a move of the price, or a gain or loss on the money in. */
+export interface Level {
+  price?: number
+  pct?: number
+  positionPct?: number
+}
+
 export interface Position {
   id: string
   instrumentKey: string
-  instrument: { symbol?: string }
+  /** The market, as Afterhours names it. Sent back whole to ask for its price history. */
+  instrument: { symbol?: string; [key: string]: unknown }
   side: 'long' | 'short'
   qty: number
   entryPrice: number
@@ -181,6 +189,10 @@ export interface Position {
   markPrice: number
   unrealizedPnlUsd: number
   unrealizedPnlPct: number
+  openedAt?: number
+  /** When the price above was read. */
+  markedAt?: number
+  exits?: { stopLoss?: Level; takeProfit?: Level }
 }
 
 export interface Snapshot {
@@ -205,11 +217,29 @@ export interface StartTrade {
   exits: string[]
 }
 
+/** The story or post a line of a run's history is about, and how the AI's check of it came out. */
+export interface EventStory {
+  kind?: 'news' | 'post_match'
+  title: string
+  url?: string
+  source?: string
+  author?: string
+  at?: number
+  /** The feed's 0 to 100 rating of the story, and which way it reads. */
+  score?: number
+  signal?: Signal
+  /** How sure the check was (0 to 1), and how sure the rule needs it to be. */
+  prob: number | null
+  need: number
+  verdict: 'yes' | 'no' | 'unsure'
+}
+
 export interface RunEvent {
   id?: string
   ts: number
   type: string
   message: string
+  data?: { story?: EventStory; source?: { url?: string }; by?: string }
 }
 
 export interface Practice {

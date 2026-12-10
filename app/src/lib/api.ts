@@ -7,6 +7,7 @@ import type {
   NewsIdea,
   NewsItem,
   PhoenixStatus,
+  Position,
   Practice,
   Run,
   RunEvent,
@@ -133,6 +134,12 @@ export const api = {
   runMarkets: (runId: string) =>
     req<{ markets: RunMarket[] }>(`/deployments/${id(runId)}/market-check`).then((r) => r.markets ?? []),
   runEvents: (runId: string) => req<{ events: RunEvent[] }>(`/deployments/${id(runId)}/events`).then((r) => r.events),
+  /** A market's price history: the close of each of the last `bars` bars, oldest first. */
+  closes: (instrument: Position['instrument'], interval: '15m' | '1h', bars: number) =>
+    req<{ candles?: [number, number, number, number, number, number | null][] }>('/chart', {
+      method: 'POST',
+      json: { instrument, interval, bars },
+    }).then((r) => (r.candles ?? []).map((k) => k[4])),
   /** What "Start now" would open on a waiting run. Nothing changes. Refused with the reason when it can't. */
   startNowPreview: (runId: string) =>
     req<{ trade: StartTrade }>(`/deployments/${id(runId)}/start-now`, { method: 'POST', json: { preview: true } }).then(

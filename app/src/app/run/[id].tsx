@@ -3,19 +3,19 @@ import { useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Alert, Text, View } from 'react-native'
 
+import { activityRows } from '@/lib/activity'
 import { api } from '@/lib/api'
 import { SITE_URL } from '@/lib/config'
-import { errorText, price, qty, usd, when } from '@/lib/format'
+import { errorText, price, usd, when } from '@/lib/format'
 import { queryClient, refreshMoney, useMarkets, useRun, useRunEvents, useRunMarkets } from '@/lib/queries'
 import type { Snapshot, StartTrade } from '@/lib/types'
 import { entriesOf, startNowWords, tradeWords } from '@/lib/waiting'
+import { Activity } from '@/ui/activity'
 import { Gain, gainSoft, isOpen, isReal, runState } from '@/ui/blip'
-import { Button, Card, Figure, H2, Loading, Muted, Problem, Row, Screen, T, Tag } from '@/ui/kit'
+import { Button, Figure, H2, Loading, Muted, Problem, Row, Screen, Tag } from '@/ui/kit'
 import { MarketCheckCard } from '@/ui/market-check'
-import { FONT, GREEN, INK, LINE, MUTED, RED, SURFACE } from '@/ui/theme'
-
-/** What a person wants to read in a run's history: its trades and what stopped it, not every check. */
-const WORTH_SHOWING = new Set(['fill', 'notify', 'status', 'rejected', 'error', 'warning'])
+import { FONT, INK, LINE, MUTED, SURFACE } from '@/ui/theme'
+import { TradeCard } from '@/ui/trade'
 
 /**
  * A run that holds nothing: the rule that opens its trade, in the strategy's own words, the trade it then
@@ -174,10 +174,7 @@ export default function RunScreen() {
       ],
     )
 
-  const history = [...(events.data ?? [])]
-    .filter((e) => WORTH_SHOWING.has(e.type))
-    .sort((a, b) => b.ts - a.ts)
-    .slice(0, 12)
+  const history = activityRows(events.data ?? [])
 
   const dock = open ? (
     <>
@@ -226,24 +223,7 @@ export default function RunScreen() {
             </Muted>
           )
         ) : (
-          snap.positions.map((p) => (
-            <Card key={p.id}>
-              <Row>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ color: INK, fontSize: 17, fontFamily: FONT.bold }}>
-                    {p.side === 'long' ? 'Long' : 'Short'} {p.instrument.symbol ?? p.instrumentKey}
-                    {p.leverage > 1 ? ` ${p.leverage}×` : ''}
-                  </Text>
-                  <Muted>
-                    {qty(p.qty)} at {price(p.entryPrice)}, now {price(p.markPrice)}
-                  </Muted>
-                </View>
-                <Text style={{ color: p.unrealizedPnlUsd >= 0 ? GREEN : RED, fontSize: 16, fontFamily: FONT.semi }}>
-                  {p.unrealizedPnlUsd >= 0 ? '+' : '−'}${Math.abs(p.unrealizedPnlUsd).toFixed(2)}
-                </Text>
-              </Row>
-            </Card>
-          ))
+          snap.positions.map((p) => <TradeCard key={p.id} p={p} />)
         )}
       </View>
 
@@ -257,23 +237,15 @@ export default function RunScreen() {
       ))}
 
       {history.length ? (
-        <View style={{ gap: 4 }}>
+        <View>
           <H2>What it did</H2>
-          {history.map((e, i) => (
-            <View
-              key={e.id ?? `${e.ts}-${i}`}
-              style={{ paddingVertical: 12, gap: 2, borderTopWidth: i > 0 ? 1 : 0, borderTopColor: LINE }}
-            >
-              <T>{e.message}</T>
-              <Muted>{when(e.ts)}</Muted>
-            </View>
-          ))}
+          <Activity rows={history} />
         </View>
       ) : null}
 
       <Button
         kind="quiet"
-        title="See the rules on afterhouragent.xyz"
+        title="See the rules on Afterhours"
         onPress={() => WebBrowser.openBrowserAsync(`${SITE_URL}/run?id=${encodeURIComponent(id)}`)}
       />
     </Screen>

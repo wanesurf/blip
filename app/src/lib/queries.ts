@@ -6,7 +6,7 @@ import { useAuth } from './auth'
 import { coinKey, coinsToCarryOver, nextCoins, parseCoins } from './follow'
 import { queryClient } from './query-client'
 import { keep, readKept } from './storage'
-import type { CoinAlerts } from './types'
+import type { CoinAlerts, Position } from './types'
 
 /** What the screens read from Afterhours, kept fresh while they are open. */
 
@@ -159,6 +159,20 @@ export const useRunMarkets = (id: string) =>
   useQuery({ queryKey: ['run-markets', id], queryFn: () => api.runMarkets(id), refetchInterval: 60_000, retry: false })
 export const useRunEvents = (id: string) =>
   useQuery({ queryKey: ['run-events', id], queryFn: () => api.runEvents(id), refetchInterval: 15_000 })
+/**
+ * The price history behind an open trade's chart: a day in 15-minute steps for a trade opened today, a
+ * week in hours for an older one. A market Afterhours has no history for just shows no chart.
+ */
+export const useTradeCloses = (p: Pick<Position, 'instrumentKey' | 'instrument' | 'openedAt' | 'markedAt'>) => {
+  const day = p.openedAt == null || p.markedAt == null || p.markedAt - p.openedAt < 20 * 3_600_000
+  return useQuery({
+    queryKey: ['trade-closes', p.instrumentKey, day],
+    queryFn: () => api.closes(p.instrument, day ? '15m' : '1h', day ? 96 : 168),
+    refetchInterval: 60_000,
+    retry: false,
+    select: (closes) => ({ closes, span: day ? ('day' as const) : ('week' as const) }),
+  })
+}
 
 export const refreshMoney = () =>
   Promise.all(['practice', 'solana', 'phoenix', 'runs'].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
