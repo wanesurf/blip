@@ -13,11 +13,14 @@ Typeface
   video/assets/fonts/BricolageGrotesque_*.ttf
   Bricolage Grotesque, licensed under the SIL Open Font License 1.1 (video/assets/fonts/OFL.txt).
   The app loads the same typeface from the @expo-google-fonts/bricolage-grotesque package.
+  site/assets/fonts/bricolage-*.woff2 are the same typeface, converted for the website
+  (site/assets/fonts/OFL.txt).
 
 Other companies' logos
   app/assets/logos/solana-mobile-mark.png, video/assets/logos/solana-mobile.png: Solana Mobile.
   video/assets/logos/coingecko-api.png: CoinGecko.
-  The coin and company logos that appear in the screenshots (store/screenshots, video/assets/screens).
+  The coin and company logos that appear in the screenshots (store/screenshots, video/assets/screens,
+  site/assets/img).
   These are trademarks of their owners. They are here to name those companies and to credit
   CoinGecko's data, and they are not licensed under the Apache License.
 

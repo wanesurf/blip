@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blip: everyone saw the news, you get the entry</title>
+    <meta
+      name="description"
+      content="Blip reads the news on your coins against CoinGecko data and tells you whether the move is already priced in, and where you'd act on it. An Android app for the Solana Seeker, built on Afterhours."
+    />
+    <link rel="canonical" href="https://blip.afterhouragent.xyz/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://blip.afterhouragent.xyz/" />
+    <meta property="og:title" content="Blip: everyone saw the news, you get the entry" />
+    <meta
+      property="og:description"
+      content="Three taps from the buzz on your phone to a plan: the entry, the stop, the target and how long to wait. Or that there is no trade."
+    />
+    <meta property="og:image" content="https://blip.afterhouragent.xyz/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1F6FEB" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="preload" href="assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        src: url('assets/fonts/bricolage-600.woff2') format('woff2');
+        font-weight: 600;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        src: url('assets/fonts/bricolage-700.woff2') format('woff2');
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        src: url('assets/fonts/bricolage-800.woff2') format('woff2');
+        font-weight: 800;
+        font-display: swap;
+      }
+
+      /* Blip's own colours, the same as in the app (app/src/ui/theme.ts). */
+      :root {
+        --bg: #ffffff;
+        --surface: #f3f4f6;
+        --line: #e9eaee;
+        --ink: #14161b;
+        --muted: #676d78;
+        --blue: #1f6feb;
+        --blue-soft: #e7f0fe;
+        --yellow: #ffd15c;
+        --lime: #d4e096;
+        --lime-ink: #46540f;
+        --amber-soft: #fdf3df;
+        --amber: #a86a00;
+        --glass: #14161b;
+        --glass-2: #20232b;
+        --glass-line: #343843;
+        --on-glass: #f3f4f6;
+        --on-glass-muted: #a3a9b4;
+        --light-amber: #ffbe3d;
+        --light-blue: #5aa2ff;
+        --light-green: #55d94c;
+        --light-red: #ff6a62;
+        --light-violet: #b79bff;
+        --display: 'Bricolage Grotesque', ui-rounded, system-ui, sans-serif;
+        --text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --wrap: 1120px;
+        --pad: clamp(20px, 5vw, 48px);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 18px/1.55 var(--text);
+        -webkit-font-smoothing: antialiased;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol,
+      ul,
+      dl,
+      dd,
+      figure {
+        margin: 0;
+        padding: 0;
+      }
+      ol,
+      ul {
+        list-style: none;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--yellow);
+        outline-offset: 3px;
+        border-radius: 6px;
+      }
+      .wrap {
+        max-width: var(--wrap);
+        margin: 0 auto;
+        padding: 0 var(--pad);
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--display);
+        letter-spacing: -0.015em;
+      }
+      h2 {
+        font-weight: 800;
+        font-size: clamp(32px, 4.2vw, 52px);
+        line-height: 1.04;
+        max-width: 18ch;
+      }
+      h3 {
+        font-weight: 700;
+        font-size: clamp(22px, 2.2vw, 28px);
+        line-height: 1.15;
+      }
+      .lede {
+        font-size: clamp(18px, 1.6vw, 21px);
+        max-width: 56ch;
+        color: var(--muted);
+      }
+
+      /* Buttons: pills, as in the app. */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 56px;
+        padding: 0 26px;
+        border-radius: 999px;
+        font: 600 17px/1 var(--display);
+        text-decoration: none;
+        transition: transform 0.12s ease, opacity 0.12s ease;
+      }
+      .btn:hover {
+        opacity: 0.9;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn-light {
+        background: #fff;
+        color: var(--ink);
+      }
+      .btn-ghost {
+        color: #fff;
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+      }
+      .btn-blue {
+        background: var(--blue);
+        color: #fff;
+      }
+      .btn-small {
+        min-height: 44px;
+        padding: 0 18px;
+        font-size: 15px;
+      }
+
+      /* ───── Hero: the banner, alive ───── */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        color: #fff;
+        background: radial-gradient(120% 90% at 72% 38%, #3683f3 0%, var(--blue) 55%, #1b63d6 100%);
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        padding-top: 22px;
+        padding-bottom: 22px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font: 800 24px/1 var(--display);
+        text-decoration: none;
+        margin-right: auto;
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+      .top nav {
+        display: flex;
+        gap: 26px;
+        font-size: 16px;
+      }
+      .top nav a {
+        text-decoration: none;
+        opacity: 0.9;
+      }
+      .top nav a:hover {
+        opacity: 1;
+        text-decoration: underline;
+        text-underline-offset: 5px;
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 420px;
+        column-gap: 40px;
+        align-items: end;
+        padding-top: clamp(24px, 4.5vw, 56px);
+      }
+      .hero-copy {
+        padding-bottom: clamp(44px, 6vw, 80px);
+      }
+      h1 {
+        grid-column: 1 / -1;
+        font-weight: 800;
+        font-size: clamp(40px, 5.9vw, 78px);
+        line-height: 1;
+        letter-spacing: -0.025em;
+      }
+      h1 .soft {
+        display: block;
+        color: #b9d2fb;
+      }
+      h1 .warm {
+        display: block;
+        color: var(--yellow);
+      }
+      .hero-copy p {
+        margin-top: 28px;
+        font-size: clamp(18px, 1.7vw, 22px);
+        line-height: 1.5;
+        max-width: 34em;
+      }
+      .hero-copy p strong {
+        font-weight: 600;
+      }
+      .hero-cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+      }
+      .hero-copy .hero-note {
+        margin-top: 18px;
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .hero-logos {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px 28px;
+        margin-top: 26px;
+      }
+      .hero-logos img {
+        width: auto;
+        height: var(--h);
+      }
+
+      /* The robot. Its body is the app's own art; its eyes are drawn on the glass, as in the app. */
+      .bot {
+        position: relative;
+        width: 100%;
+        margin: -24px auto -9%;
+        aspect-ratio: 640 / 714;
+      }
+      .bot > img,
+      .bot > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .eyes {
+        transition: transform 0.18s ease-out;
+      }
+      .lids {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: blink 5.2s infinite;
+      }
+      @keyframes blink {
+        0%,
+        46%,
+        50%,
+        100% {
+          transform: scaleY(1);
+        }
+        48% {
+          transform: scaleY(0.1);
+        }
+      }
+
+      /* The buzz: the notification that starts everything. */
+      .buzz {
+        position: absolute;
+        left: -26%;
+        bottom: 14%;
+        width: 344px;
+        background: #fff;
+        color: var(--ink);
+        border-radius: 22px;
+        padding: 14px 16px 16px;
+        box-shadow: 0 18px 40px rgba(9, 30, 80, 0.28);
+        animation: land 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15) 0.55s both;
+      }
+      .buzz-app {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .buzz-app img {
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+      }
+      .buzz-app b {
+        color: var(--ink);
+        font-weight: 600;
+        margin-right: auto;
+      }
+      .buzz-title {
+        margin-top: 8px;
+        font: 700 18px/1.2 var(--display);
+      }
+      .buzz-body {
+        margin-top: 4px;
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      @keyframes land {
+        from {
+          opacity: 0;
+          transform: translateY(26px) scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ───── The story: one phone, seven steps ───── */
+      .story {
+        padding: clamp(72px, 10vw, 136px) 0 clamp(40px, 6vw, 80px);
+      }
+      .story-head .lede {
+        margin-top: 18px;
+      }
+      .story-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: clamp(32px, 7vw, 104px);
+        margin-top: clamp(28px, 5vw, 56px);
+      }
+      .steps {
+        counter-reset: step;
+      }
+      .step {
+        counter-increment: step;
+        min-height: 64vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 28px 0;
+        max-width: 31em;
+        transition: opacity 0.3s ease;
+      }
+      .step:first-child {
+        justify-content: flex-start;
+        min-height: 52vh;
+        padding-top: 8px;
+      }
+      .step::before {
+        content: counter(step);
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        margin-bottom: 18px;
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--muted);
+        font: 700 17px/1 var(--display);
+        transition: background 0.3s ease, color 0.3s ease;
+      }
+      .step p {
+        margin-top: 12px;
+        color: var(--muted);
+      }
+      .step .credit {
+        margin-top: 14px;
+        font-size: 15px;
+      }
+      .step .credit a {
+        color: var(--blue);
+        text-underline-offset: 4px;
+      }
+      .js .step {
+        opacity: 0.42;
+      }
+      .js .step.on {
+        opacity: 1;
+      }
+      .step.on::before {
+        background: var(--blue);
+        color: #fff;
+      }
+      .turn {
+        padding: clamp(40px, 8vh, 88px) 0 8px;
+      }
+      .turn h2 {
+        max-width: 14ch;
+      }
+
+      /* The phone is the Seeker itself: Solana Mobile's press render, cut out, with the screen left open. */
+      .phone {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 428 / 896;
+        border-radius: 13.8% / 6.6%;
+        box-shadow: 0 30px 60px rgba(20, 22, 27, 0.16), 0 6px 16px rgba(20, 22, 27, 0.08);
+      }
+      .phone::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url('assets/img/seeker-frame.webp') center / 100% 100% no-repeat;
+        pointer-events: none;
+      }
+      .phone img {
+        position: absolute;
+        left: 5%;
+        top: 2.25%;
+        width: 90%;
+        height: 95.6%;
+        object-fit: cover;
+        border-radius: 10% / 4.5%;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+      }
+      .phone img.on {
+        opacity: 1;
+      }
+      .phone-col {
+        position: relative;
+      }
+      .phone-stick {
+        position: sticky;
+        top: max(24px, calc(50vh - 380px));
+      }
+      .phone-stick small {
+        display: block;
+        margin-top: 14px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .step .phone {
+        display: none;
+      }
+
+      /* ───── Money ───── */
+      .money {
+        padding: clamp(56px, 8vw, 112px) 0;
+      }
+      .money h2 {
+        max-width: none;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: clamp(28px, 4vw, 48px);
+      }
+      .panel {
+        border-radius: 28px;
+        padding: clamp(24px, 3vw, 36px);
+      }
+      .panel h3 {
+        margin-bottom: 10px;
+      }
+      .panel-practice {
+        background: var(--lime);
+        color: var(--lime-ink);
+      }
+      .panel-real {
+        background: var(--amber-soft);
+      }
+      .panel-real h3 {
+        color: var(--amber);
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0 clamp(20px, 3vw, 40px);
+        margin-top: clamp(28px, 4vw, 48px);
+      }
+      .facts li {
+        border-top: 2px solid var(--ink);
+        padding-top: 16px;
+        font: 600 clamp(18px, 1.7vw, 21px) / 1.3 var(--display);
+      }
+      .facts li span {
+        display: block;
+        margin-top: 8px;
+        font: 400 16px/1.5 var(--text);
+        color: var(--muted);
+      }
+      .also {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px clamp(24px, 5vw, 72px);
+        margin-top: clamp(40px, 6vw, 72px);
+        padding-top: clamp(28px, 4vw, 44px);
+        border-top: 1px solid var(--line);
+      }
+      .also dt {
+        font: 700 19px/1.25 var(--display);
+      }
+      .also dd {
+        margin-top: 6px;
+        font-size: 16px;
+        color: var(--muted);
+      }
+
+      /* ───── Afterhours: on the robot's screen ───── */
+      .layer {
+        margin: 0 clamp(8px, 2vw, 24px);
+        border-radius: clamp(28px, 4vw, 56px);
+        background: var(--glass);
+        color: var(--on-glass);
+        padding: clamp(56px, 8vw, 112px) 0;
+      }
+      .layer h2 {
+        max-width: 16ch;
+      }
+      .layer .lede {
+        margin-top: 20px;
+        color: var(--on-glass-muted);
+      }
+      .chain {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        margin-top: clamp(36px, 5vw, 64px);
+      }
+      .chain li {
+        position: relative;
+        padding: 30px 18px 0 0;
+      }
+      /* The wire between the steps, and each step's light on it. */
+      .chain li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 6px;
+        height: 2px;
+        background: var(--glass-line);
+      }
+      .chain li::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 22%, transparent);
+      }
+      .chain li:last-child::before {
+        right: 18px;
+      }
+      .chain h3 {
+        font-size: 22px;
+        color: var(--c);
+      }
+      .chain p {
+        margin-top: 8px;
+        font-size: 16px;
+        line-height: 1.45;
+        color: var(--on-glass-muted);
+      }
+      .chain code {
+        display: block;
+        margin-top: 12px;
+        font: 13px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        color: var(--on-glass);
+        overflow-wrap: anywhere;
+      }
+      .onefile {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 24px 40px;
+        align-items: center;
+        margin-top: clamp(36px, 5vw, 64px);
+        padding: clamp(22px, 3vw, 32px);
+        border-radius: 26px;
+        background: var(--glass-2);
+      }
+      .onefile p {
+        font: 600 clamp(20px, 2.2vw, 26px) / 1.25 var(--display);
+        max-width: 26em;
+      }
+      .onefile p code {
+        font: 500 0.78em ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        color: var(--light-blue);
+      }
+      .onefile small {
+        display: block;
+        margin-top: 12px;
+        font: 400 15px/1.5 var(--text);
+        color: var(--on-glass-muted);
+        max-width: 44em;
+      }
+      .onefile small a {
+        text-underline-offset: 4px;
+      }
+
+      /* ───── Get it ───── */
+      .get {
+        margin-top: clamp(56px, 8vw, 112px);
+        color: #fff;
+        background: radial-gradient(110% 120% at 80% 0%, #3683f3 0%, var(--blue) 55%, #1b63d6 100%);
+        padding: clamp(56px, 8vw, 104px) 0 0;
+      }
+      .get .lede {
+        margin-top: 18px;
+        color: #fff;
+      }
+      .get-cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
+      }
+      .runs-on {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px clamp(20px, 3vw, 40px);
+        margin-top: clamp(44px, 6vw, 80px);
+        padding-top: 26px;
+        border-top: 1px solid rgba(255, 255, 255, 0.3);
+      }
+      .runs-on dt {
+        display: flex;
+        align-items: center;
+        height: 32px;
+        font: 700 18px/1.25 var(--display);
+      }
+      .runs-on dt img {
+        width: auto;
+        height: var(--h);
+        object-fit: contain;
+        object-position: left center;
+      }
+      .runs-on dd {
+        margin-top: 8px;
+        font-size: 15px;
+        line-height: 1.45;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      footer {
+        margin-top: clamp(36px, 5vw, 64px);
+        padding: 24px 0 32px;
+        border-top: 1px solid rgba(255, 255, 255, 0.3);
+        font-size: 14px;
+        line-height: 1.55;
+        color: rgba(255, 255, 255, 0.9);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 16px 40px;
+      }
+      footer p {
+        max-width: 60em;
+      }
+      footer nav {
+        display: flex;
+        gap: 20px;
+        white-space: nowrap;
+      }
+      footer a {
+        text-underline-offset: 4px;
+      }
+
+      /* ───── Narrow screens ───── */
+      @media (max-width: 1180px) {
+        .buzz {
+          left: -4%;
+          width: 320px;
+        }
+      }
+      @media (max-width: 900px) {
+        .top nav {
+          display: none;
+        }
+        .hero-grid {
+          grid-template-columns: 1fr;
+        }
+        .hero-copy {
+          padding-bottom: 28px;
+        }
+        .bot {
+          --w: min(74vw, 320px);
+          width: var(--w);
+          margin: 0 auto calc(var(--w) * -0.1);
+        }
+        .buzz {
+          left: -16%;
+          bottom: 13%;
+          width: 132%;
+          padding: 12px 14px 14px;
+        }
+        .buzz-title {
+          font-size: 17px;
+        }
+        .buzz-body {
+          display: none;
+        }
+        .story-grid {
+          grid-template-columns: 1fr;
+        }
+        .phone-col {
+          display: none;
+        }
+        .step {
+          min-height: 0;
+          padding: 32px 0;
+        }
+        .js .step {
+          opacity: 1;
+        }
+        .step .phone {
+          display: block;
+          width: min(100%, 300px);
+          margin-top: 22px;
+        }
+        .step .phone img {
+          opacity: 1;
+        }
+        .pair,
+        .also {
+          grid-template-columns: 1fr;
+        }
+        .facts {
+          grid-template-columns: 1fr;
+          gap: 22px;
+        }
+        .chain {
+          grid-template-columns: 1fr;
+        }
+        .chain li {
+          padding: 0 0 26px 30px;
+        }
+        .chain li::before {
+          left: 6px;
+          right: auto;
+          top: 0;
+          bottom: 0;
+          width: 2px;
+          height: auto;
+        }
+        .chain li::after {
+          top: 6px;
+        }
+        .chain li:last-child::before {
+          bottom: 26px;
+        }
+        .onefile {
+          grid-template-columns: 1fr;
+        }
+        .runs-on {
+          grid-template-columns: 1fr 1fr;
+        }
+        footer {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 480px) {
+        .hero-cta .btn,
+        .get-cta .btn {
+          width: 100%;
+        }
+        .runs-on {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .lids,
+        .buzz {
+          animation: none;
+        }
+        .eyes,
+        .step,
+        .phone img,
+        .btn {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap top">
+        <a class="brand" href="#top" aria-label="Blip, home">
+          <img src="assets/img/icon-192.png" alt="" width="34" height="34" />
+          Blip
+        </a>
+        <nav aria-label="On this page">
+          <a href="#how">How it works</a>
+          <a href="#money">Money</a>
+          <a href="#afterhours">Build on it</a>
+          <a href="https://github.com/wanesurf/blip">GitHub</a>
+        </nav>
+        <a class="btn btn-light btn-small" href="#get">Get the app</a>
+      </div>
+
+      <div class="wrap hero-grid" id="top">
+        <h1>
+          <span class="soft">Everyone saw the news.</span>
+          <span class="warm">You get the entry.</span>
+        </h1>
+        <div class="hero-copy">
+          <p>
+            An alert tells you something happened.
+            <strong
+              >Blip tells you whether the move is already priced in, and where you&rsquo;d act on it:</strong
+            >
+            the entry, the stop, the target and how long to wait. Or that there is no trade.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-light" href="#get">Get the app</a>
+            <a class="btn btn-ghost" href="#how">See how it works</a>
+          </div>
+          <p class="hero-note">For the Solana Seeker. Free and open source. Practice money first.</p>
+          <ul class="hero-logos" aria-label="Blip runs on">
+            <li><img src="assets/img/logo-solana-mobile.png" alt="Solana Mobile" width="1760" height="148" style="--h: 12px" /></li>
+            <li><img src="assets/img/logo-coingecko.png" alt="CoinGecko" width="512" height="89" style="--h: 24px" /></li>
+            <li><img src="assets/img/logo-phoenix.svg" alt="Phoenix" width="195" height="32" style="--h: 19px" /></li>
+          </ul>
+        </div>
+
+        <div class="bot" id="bot">
+          <img src="assets/img/blip-robot.webp" alt="Blip, a green robot with two green eyes on a dark glass face" width="640" height="714" />
+          <svg viewBox="0 0 1304 1454" aria-hidden="true">
+            <g class="eyes" id="eyes">
+              <g class="lids">
+                <g opacity="0.25" fill="#55D94C">
+                  <rect x="389" y="482" width="168" height="248" rx="84" />
+                  <rect x="745" y="482" width="168" height="248" rx="84" />
+                </g>
+                <g fill="#55D94C">
+                  <rect x="405" y="498" width="136" height="216" rx="68" />
+                  <rect x="761" y="498" width="136" height="216" rx="68" />
+                </g>
+                <g fill="#F2FFF0">
+                  <ellipse cx="449" cy="548" rx="20" ry="24" />
+                  <ellipse cx="805" cy="548" rx="20" ry="24" />
+                </g>
+              </g>
+            </g>
+          </svg>
+          <div class="buzz" role="img" aria-label="A notification from Blip: SOL is down 5.5% in the last hour, 5.2 times its usual hourly move.">
+            <div class="buzz-app">
+              <img src="assets/img/icon-192.png" alt="" width="20" height="20" />
+              <b>Blip</b>
+              <span>now</span>
+            </div>
+            <div class="buzz-title">SOL is down 5.5% in the last hour</div>
+            <div class="buzz-body">5.2 times its usual hourly move. Tap to see what the AI makes of it.</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="story" id="how">
+        <div class="wrap">
+          <div class="story-head">
+            <h2>Three taps from the buzz to a plan</h2>
+            <p class="lede">
+              When news hits a coin you hold, everyone sees the same headline at the same time. What you need next is
+              not another alert.
+            </p>
+          </div>
+
+          <div class="story-grid">
+            <ol class="steps">
+              <li class="step on" data-shot="0">
+                <h3>Your phone buzzes</h3>
+                <p>
+                  Follow up to 20 coins. When a big story lands on one, or its price moves several times its usual
+                  hourly move, your phone tells you: the coin, whether it reads bullish or bearish, and the headline.
+                  One coin pings you at most every 20 minutes.
+                </p>
+                <div class="phone"><img src="assets/img/shot-news.webp" alt="The News tab: a price move on SOL at the top, with a button to read it with AI" loading="lazy" width="630" height="1404" /></div>
+              </li>
+              <li class="step" data-shot="1">
+                <h3>The AI reads it against the market</h3>
+                <p>
+                  Tap the story. The read says what it means and gives one strategy in plain words: entry, stop,
+                  target and how long to wait. Or it says there is no trade, and what it would wait for.
+                </p>
+                <div class="phone"><img src="assets/img/shot-read.webp" alt="The AI's read of an oil story: mildly bullish, with a strategy in words" loading="lazy" width="630" height="1404" /></div>
+              </li>
+              <li class="step" data-shot="2">
+                <h3>It can tell, because it checks the coin first</h3>
+                <p>
+                  Every story is read against the coin&rsquo;s price, its week, its volume and how big this move is
+                  for that coin. The same figures sit under the read, so you can check the AI&rsquo;s work.
+                </p>
+                <p class="credit">Market data by <a href="https://www.coingecko.com">CoinGecko</a>.</p>
+                <div class="phone"><img src="assets/img/shot-check.webp" alt="The market check: a week of prices, the moves over an hour, a day and a week, market cap and volume" loading="lazy" width="630" height="1404" /></div>
+              </li>
+              <li class="step" data-shot="3">
+                <h3>Draw the rules</h3>
+                <p>
+                  One tap turns the words into exact rules, drawn as a diagram: what opens the trade, its stop, its
+                  take profit, its time limit, and what closes it early. You still haven&rsquo;t needed an account: a few drafts a day are free.
+                </p>
+                <div class="phone"><img src="assets/img/shot-rules.webp" alt="The strategy as a diagram: what it watches, the entry rule, and the trade with its stop and take profit" loading="lazy" width="630" height="1404" /></div>
+              </li>
+
+              <li class="turn"><h2>Then it runs, and shows its work</h2></li>
+
+              <li class="step" data-shot="4">
+                <h3>Start it, and watch the trade</h3>
+                <p>
+                  Pick an amount and press Start. Afterhours runs the rules on Phoenix, on crypto and stocks. The run
+                  shows its trade on a chart: where it got in, where the stop is, where the target is, and how far
+                  the price has gone between them.
+                </p>
+                <div class="phone"><img src="assets/img/shot-run.webp" alt="A run holding a long oil trade, with entry, stop and target drawn on the price chart" loading="lazy" width="630" height="1404" /></div>
+              </li>
+              <li class="step" data-shot="5">
+                <h3>See what it did, and why</h3>
+                <p>
+                  Every story the run checked is listed with its rating and how sure the AI was. Tap one to read it
+                  where it was published. Your phone tells you when a run buys, sells or stops.
+                </p>
+                <div class="phone"><img src="assets/img/shot-did.webp" alt="What the run did: the stories it checked, each with the AI's check and a rating" loading="lazy" width="630" height="1404" /></div>
+              </li>
+              <li class="step" data-shot="6">
+                <h3>Share the entry</h3>
+                <p>
+                  A good trade becomes a picture for X: the entry, the stop and the target on the chart, with the
+                  percent made. Prices and percent only, never how much money is in it, and a practice trade says it
+                  is practice.
+                </p>
+                <div class="phone"><img src="assets/img/shot-share.webp" alt="The share sheet: a dark card with the trade, its chart and the percent made" loading="lazy" width="630" height="1404" /></div>
+              </li>
+            </ol>
+
+            <div class="phone-col" aria-hidden="true">
+              <div class="phone-stick">
+                <div class="phone" id="phone">
+                  <img class="on" src="assets/img/shot-news.webp" alt="" width="630" height="1404" />
+                  <img src="assets/img/shot-read.webp" alt="" width="630" height="1404" />
+                  <img src="assets/img/shot-check.webp" alt="" width="630" height="1404" />
+                  <img src="assets/img/shot-rules.webp" alt="" width="630" height="1404" />
+                  <img src="assets/img/shot-run.webp" alt="" width="630" height="1404" />
+                  <img src="assets/img/shot-did.webp" alt="" width="630" height="1404" />
+                  <img src="assets/img/shot-share.webp" alt="" width="630" height="1404" />
+                </div>
+                <small>The real app, with sample data.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="money" id="money">
+        <div class="wrap">
+          <h2>Practice first.<br />Real money when you choose.</h2>
+          <div class="pair">
+            <div class="panel panel-practice">
+              <h3>Practice money</h3>
+              <p>Pretend dollars at real prices. Every account has some, and it is the default for every run.</p>
+            </div>
+            <div class="panel panel-real">
+              <h3>Real money</h3>
+              <p>
+                A Solana wallet that is yours. Afterhours is added to it with one permission, trading on Phoenix. It
+                can&rsquo;t send your money anywhere else.
+              </p>
+            </div>
+          </div>
+          <ul class="facts">
+            <li>Nothing is drafted until you tap.<span>The AI reads a story when you ask it to, not before.</span></li>
+            <li>Stop ends it.<span>One button sells what the run holds at the market price and stops the run.</span></li>
+            <li>No account to look.<span>Read stories and draw their rules first. Sign in only to start a run.</span></li>
+          </ul>
+
+          <dl class="also">
+            <div>
+              <dt>Stocks as well as crypto</dt>
+              <dd>Blip covers everything Phoenix lists, so a story on oil or Microsoft gets the same read as one on SOL.</dd>
+            </div>
+            <div>
+              <dt>Sign in with the Seeker&rsquo;s own wallet</dt>
+              <dd>Or with email or X. It is the same account as on afterhouragent.xyz, with the same runs.</dd>
+            </div>
+            <div>
+              <dt>Start now</dt>
+              <dd>A run that is still waiting for its entry can open the trade at the market price instead, with the same stop and take profit.</dd>
+            </div>
+            <div>
+              <dt>Your coins at a glance</dt>
+              <dd>The coin list shows each coin&rsquo;s rank and its week of prices, so you can see what is moving before any story lands.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="layer" id="afterhours">
+        <div class="wrap">
+          <h2>Blip is one app. Afterhours is the layer under it.</h2>
+          <p class="lede">
+            Blip has no server and no trading logic of its own. Every screen is one or two requests to
+            <a href="https://afterhouragent.xyz">Afterhours</a>, which does the reading, the rules, the running and
+            the alerts. The same layer can sit behind another app: a wallet, a news app, an exchange&rsquo;s own front
+            end. Use all five steps, or only some.
+          </p>
+
+          <ol class="chain">
+            <li style="--c: var(--light-amber)">
+              <h3>Signal</h3>
+              <p>Stories and price jolts on the markets you choose.</p>
+              <code>GET /news</code>
+            </li>
+            <li style="--c: var(--light-blue)">
+              <h3>Read</h3>
+              <p>An AI read of one story or move, with the market check.</p>
+              <code>POST /news/:id/idea</code>
+            </li>
+            <li style="--c: var(--light-violet)">
+              <h3>Rules</h3>
+              <p>That read as exact rules, with their diagram.</p>
+              <code>POST /news/:id/idea/build</code>
+            </li>
+            <li style="--c: var(--light-green)">
+              <h3>Run</h3>
+              <p>The rules running on practice or real money, and a way to stop them.</p>
+              <code>POST /deployments</code>
+            </li>
+            <li style="--c: var(--light-red)">
+              <h3>Notify</h3>
+              <p>A message when a followed coin moves or a run trades.</p>
+              <code>PUT /me/coin-alerts</code>
+            </li>
+          </ol>
+
+          <div class="onefile">
+            <div>
+              <p>
+                Every request Blip makes to Afterhours is in one file of about 150 lines,
+                <code>app/src/lib/api.ts</code>. The rest is screens, sign-in and notifications.
+              </p>
+              <small>
+                Blip is the reference app: it is open source so you can read exactly how little a product needs to
+                add. The Afterhours API is not open to everyone yet; access is arranged app by app.
+              </small>
+            </div>
+            <a class="btn btn-light" href="https://x.com/helwan_mande">Talk to Helwan Mand&eacute; on X</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="get" id="get">
+      <div class="wrap">
+        <h2>Get Blip on your Seeker</h2>
+        <p class="lede">
+          Download the APK, open it, and read your first story. You won&rsquo;t need an account until you start a run.
+        </p>
+        <div class="get-cta">
+          <a class="btn btn-light" href="https://github.com/wanesurf/blip/releases/latest">Download the APK</a>
+          <a class="btn btn-ghost" href="https://github.com/wanesurf/blip">Read the source on GitHub</a>
+        </div>
+
+        <dl class="runs-on">
+          <div>
+            <dt><img src="assets/img/logo-solana-mobile.png" alt="Solana Mobile" width="1760" height="148" style="--h: 15px" loading="lazy" /></dt>
+            <dd>Built for the Seeker. Its own wallet signs you in.</dd>
+          </div>
+          <div>
+            <dt><img src="assets/img/logo-coingecko.png" alt="CoinGecko" width="512" height="89" style="--h: 30px" loading="lazy" /></dt>
+            <dd>The market data every read is checked against.</dd>
+          </div>
+          <div>
+            <dt><img src="assets/img/logo-phoenix.svg" alt="Phoenix" width="195" height="32" style="--h: 24px" loading="lazy" /></dt>
+            <dd>Where the trades happen, on Solana.</dd>
+          </div>
+          <div>
+            <dt>Afterhours</dt>
+            <dd>The reading, the rules, the running and the alerts.</dd>
+          </div>
+        </dl>
+
+        <footer>
+          <p>
+            Blip drafts strategies with AI, and AI can be wrong. Trading can lose money, and nothing here is financial
+            advice. The screens on this page are the real app with sample data. Blip is open source under the Apache
+            License 2.0. &copy; 2026 the Blip authors.
+          </p>
+          <nav aria-label="Elsewhere">
+            <a href="https://afterhouragent.xyz">Afterhours</a>
+            <a href="https://github.com/wanesurf/blip">GitHub</a>
+            <a href="https://x.com/helwan_mande">X</a>
+          </nav>
+        </footer>
+      </div>
+    </section>
+
+    <script>
+      ;(() => {
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+        document.documentElement.classList.add('js')
+
+        // One phone for the whole story: it shows the screen of the step being read.
+        const steps = [...document.querySelectorAll('.step')]
+        const shots = [...document.querySelectorAll('#phone img')]
+        const show = (step) => {
+          steps.forEach((s) => s.classList.toggle('on', s === step))
+          shots.forEach((img, i) => img.classList.toggle('on', i === Number(step.dataset.shot)))
+        }
+        if ('IntersectionObserver' in window) {
+          const seen = new IntersectionObserver(
+            (entries) => entries.forEach((e) => e.isIntersecting && show(e.target)),
+            { rootMargin: '-45% 0px -45% 0px' },
+          )
+          steps.forEach((s) => seen.observe(s))
+        }
+
+        // Blip looks at where you point.
+        const bot = document.getElementById('bot')
+        const eyes = document.getElementById('eyes')
+        if (bot && eyes && !calm && matchMedia('(pointer: fine)').matches) {
+          addEventListener('pointermove', (e) => {
+            const r = bot.getBoundingClientRect()
+            const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth
+            const dy = (e.clientY - (r.top + r.height * 0.42)) / innerHeight
+            const clamp = (v) => Math.max(-1, Math.min(1, v))
+            eyes.style.transform = `translate(${clamp(dx * 2) * 46}px, ${clamp(dy * 2) * 34}px)`
+          })
+        }
+      })()
+    </script>
+  </body>
+</html>
