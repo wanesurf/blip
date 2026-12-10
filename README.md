@@ -6,6 +6,9 @@
 > something happened. **Blip tells you whether the move is already priced in, and where you'd act on it:** the
 > entry, the stop, the target and how long to wait. Or that there is no trade.
 >
+> It can tell because it reads every story against [CoinGecko](https://www.coingecko.com) data: the coin's
+> price, its week, its volume, and how big this move is for that coin.
+>
 > Three taps from the buzz on your phone to a plan, with practice money first.
 
 Blip is an Android app for the Solana Seeker. It watches the coins and stocks you follow, tells you the moment
