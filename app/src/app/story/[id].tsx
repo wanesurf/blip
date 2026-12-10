@@ -11,7 +11,7 @@ import { refreshMoney, usePhoenix, usePractice, useSolana, useStoryRead } from '
 import { amountChoices, moneyFor, walletStep, type Money } from '@/lib/setup'
 import { phoenixName } from '@/lib/stories'
 import type { Built, NewsIdea, StoryHead } from '@/lib/types'
-import { signalLight, signalWord } from '@/ui/blip'
+import { AfterhoursCredit, signalLight, signalWord } from '@/ui/blip'
 import { StrategyDiagram } from '@/ui/diagram'
 import { Button, Choice, Glass, H2, Muted, Notice, Problem, Screen, Segmented, T } from '@/ui/kit'
 import { MarketCheckCard } from '@/ui/market-check'
@@ -311,6 +311,7 @@ function Plan({
         <H2>The strategy</H2>
         <T style={{ fontSize: 16, lineHeight: 24 }}>{idea.strategy}</T>
         <Muted>Drafted by AI from this {move ? 'price move' : 'story'}. It can be wrong.</Muted>
+        <AfterhoursCredit />
       </View>
 
       <View onLayout={(e) => (rulesAt.current = e.nativeEvent.layout.y)} style={{ gap: 16 }}>
@@ -456,6 +457,7 @@ export default function StoryScreen() {
             <T style={{ fontFamily: FONT.bold, fontSize: 17 }}>No trade on this one</T>
             <T>{idea.waitFor ?? `The read found nothing worth trading in this ${move ? 'price move' : 'story'}.`}</T>
           </Notice>
+          <AfterhoursCredit />
           {idea.check ? <MarketCheckCard check={idea.check} /> : null}
         </>
       ) : null}

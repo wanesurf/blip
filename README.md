@@ -18,6 +18,8 @@ strategy with a stop that you can start in three taps.
 - **Install it:** the APK is on the [releases page](https://github.com/wanesurf/blip/releases/latest).
 - **Built for:** the CoinGecko "Long Tail" hackathon, Solana Mobile track. [What was built for it](#built-for-the-hackathon)
   is listed below.
+- **Build on it:** Blip is the reference app for Afterhours, the automation layer behind it.
+  [Bring that layer into your own app](#build-your-own-on-afterhours).
 
 <p>
   <img src="store/screenshots/screenshot-1-news.png" width="190" alt="News: the lead story and the latest on Phoenix's markets">
@@ -117,6 +119,28 @@ is only told about coins Phoenix lists.
 
 This repo is the app only. The Afterhours side (rating stories and price moves, the AI's read, turning it
 into rules, running them, alerts to the phone) is the Afterhours API, a separate codebase that is not public.
+
+## Build your own on Afterhours
+
+Blip is a reference app. It has no server and no trading logic of its own: every screen is one or two requests
+to Afterhours, which does the reading, the rules, the running and the alerts. The same layer can sit behind
+another app: a wallet, a news app, an exchange's own front end.
+
+The layer has five steps. An app can use all of them or only some.
+
+| Step       | What your app gets                                                      | Where it is in Blip          | The request                                       |
+| ---------- | ----------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------- |
+| **Signal** | Stories and price jolts on the markets you choose                       | News                         | `GET /news`                                       |
+| **Read**   | An AI read of one story or move, with the market check                  | A story                      | `POST /news/:id/idea`                             |
+| **Rules**  | That read as exact rules: entry, stop, target, time limit, as a diagram | "Draw the rules"             | `POST /news/:id/idea/build`                       |
+| **Run**    | The rules running on practice or real money, and a way to stop them     | Start, and the Runs tab      | `POST /deployments`, `POST /deployments/:id/kill` |
+| **Notify** | A message when a followed coin moves or a run trades                    | Notifications, the Coins tab | `PUT /me/coin-alerts`, `PUT /me/phone`            |
+
+Every request Blip makes is in one file of 150 lines, [`app/src/lib/api.ts`](app/src/lib/api.ts). The rest of
+the app is screens.
+
+The Afterhours API is not open to everyone yet; access is arranged app by app. To bring this layer into your
+product, contact Helwan Mandé on X: [@helwan_mande](https://x.com/helwan_mande).
 
 ## How the CoinGecko API is used
 

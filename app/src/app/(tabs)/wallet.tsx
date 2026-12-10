@@ -10,6 +10,7 @@ import { errorText, isCancel, short, usd } from '@/lib/format'
 import { refreshMoney, usePhoenix, usePractice, useSolana } from '@/lib/queries'
 import { fundingNeeds, realMoneyUsd, walletStep, type WalletStep } from '@/lib/setup'
 import { Button, Card, Empty, Figure, H1, H2, Loading, Muted, Notice, Problem, Row, Screen, T, Tag } from '@/ui/kit'
+import { AfterhoursCredit } from '@/ui/blip'
 import { AMBER_SOFT, BLUE, FONT, GREEN, INK, LIME_SOFT, SURFACE_2 } from '@/ui/theme'
 
 /**
@@ -225,6 +226,7 @@ export default function WalletScreen() {
           <Button small kind="secondary" title="Sign out" busy={busy === 'out'} onPress={signOut} />
         </Row>
       </Card>
+      <AfterhoursCredit center />
     </Screen>
   )
 }

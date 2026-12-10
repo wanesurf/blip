@@ -1,8 +1,9 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Image, Pressable, Text, View } from 'react-native'
+import { Image, Linking, Pressable, Text, View } from 'react-native'
 import { SvgUri } from 'react-native-svg'
 
+import { SITE_URL } from '@/lib/config'
 import { ago, pct, usd } from '@/lib/format'
 import { COINGECKO_CREDIT, joltWords } from '@/lib/market-check'
 import type { Market, NewsCoin, NewsItem, Signal, Snapshot } from '@/lib/types'
@@ -16,6 +17,7 @@ import {
   INK,
   LIGHT,
   LINE,
+  MUTED,
   ON_BLUE_MUTED,
   ON_GLASS_MUTED,
   RED,
@@ -26,6 +28,21 @@ import {
 } from './theme'
 
 /** The pieces Blip's screens share: a coin's logo, a story, a run. */
+
+/** "Powered by Afterhours", where Afterhours did the work on screen: the read, the rules, the account. */
+export function AfterhoursCredit({ center = false }: { center?: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityHint="Opens Afterhours in your browser"
+      hitSlop={10}
+      onPress={() => void Linking.openURL(SITE_URL).catch(() => undefined)}
+      style={({ pressed }) => ({ alignSelf: center ? 'center' : 'flex-start', opacity: pressed ? 0.6 : 1 })}
+    >
+      <Text style={{ color: MUTED, fontSize: 13, textDecorationLine: 'underline' }}>Powered by Afterhours</Text>
+    </Pressable>
+  )
+}
 
 export function CoinLogo({ uri, letter, size = 40 }: { uri?: string | null; letter: string; size?: number }) {
   const [failed, setFailed] = useState(false)
