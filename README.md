@@ -1,6 +1,12 @@
+<img src="store/banner-1200x600.png" alt="Blip. Everyone saw the news. You get the entry." width="100%">
+
 # Blip
 
-**Your coins move. Blip tells you why, and what to do about it.**
+> When news hits a coin you hold, everyone sees the same headline at the same time. An alert tells you
+> something happened. **Blip tells you whether the move is already priced in, and where you'd act on it:** the
+> entry, the stop, the target and how long to wait. Or that there is no trade.
+>
+> Three taps from the buzz on your phone to a plan, with practice money first.
 
 Blip is an Android app for the Solana Seeker. It watches the coins and stocks you follow, tells you the moment
 a big story breaks on one or its price jolts, has an AI read what happened, and turns that read into a trading
