@@ -223,7 +223,7 @@ export default function RunScreen() {
             </Muted>
           )
         ) : (
-          snap.positions.map((p) => <TradeCard key={p.id} p={p} />)
+          snap.positions.map((p) => <TradeCard key={p.id} p={p} real={real} />)
         )}
       </View>
 

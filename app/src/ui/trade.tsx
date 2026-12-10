@@ -1,36 +1,29 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
-import Svg, { Circle, Line, Path } from 'react-native-svg'
 
 import { pct, price, qty, signedUsd } from '@/lib/format'
 import { useTradeCloses } from '@/lib/queries'
-import { awayPct, between, progressWords, tradeChart, tradeLevels, type LineName, type TradeLevels } from '@/lib/trade'
+import { tradeName } from '@/lib/share'
+import { awayPct, between, progressWords, tradeChart, tradeLevels, type TradeLevels } from '@/lib/trade'
 import type { Position } from '@/lib/types'
 
-import { Card, Muted } from './kit'
-import { BLUE, FONT, GREEN, GREEN_SOFT, INK, MUTED, RED, RED_SOFT, SURFACE, SURFACE_2 } from './theme'
-
-/** How each line of the chart is drawn: the stop in red, the target in green, the entry in ink. */
-const LOOK: Record<LineName, { ink: string; soft: string }> = {
-  Stop: { ink: RED, soft: RED_SOFT },
-  Target: { ink: GREEN, soft: GREEN_SOFT },
-  Entry: { ink: INK, soft: SURFACE_2 },
-  Now: { ink: '#FFFFFF', soft: BLUE },
-}
+import { Button, Card, Muted } from './kit'
+import { ShareTrade } from './share-trade'
+import { BLUE, FONT, GREEN, GREEN_SOFT, INK, MUTED, RED, RED_SOFT, SURFACE } from './theme'
+import { CHART_GUTTER, CHART_LABEL_HEIGHT, LOOK_CARD, TradeChartView } from './trade-chart'
 
 const CHART_HEIGHT = 176
-const GUTTER = 112
-const LABEL_HEIGHT = 22
 
-/** The price since the trade opened (or the week), with its stop, entry and target drawn across it. */
+/** The price over the last day (or week), with the trade's stop, entry and target drawn across it. */
 function Chart({ p, levels }: { p: Position; levels: TradeLevels }) {
   const [width, setWidth] = useState(0)
   const history = useTradeCloses(p)
   const chart =
     width && history.data
       ? tradeChart(history.data.closes, levels, p.markPrice, width, CHART_HEIGHT, {
-          gutter: GUTTER,
-          labelHeight: LABEL_HEIGHT,
+          gutter: CHART_GUTTER,
+          labelHeight: CHART_LABEL_HEIGHT,
         })
       : null
   // No history for this market: the card stands without its chart.
@@ -51,78 +44,7 @@ function Chart({ p, levels }: { p: Position; levels: TradeLevels }) {
         style={{ height: CHART_HEIGHT }}
         onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
       >
-        {chart ? (
-          <>
-            <Svg width={width} height={CHART_HEIGHT}>
-              <Path d={chart.area} fill={BLUE} opacity={0.07} />
-              {chart.labels
-                .filter((l) => l.name !== 'Now')
-                .map((l) => (
-                  <Line
-                    key={l.name}
-                    x1={0}
-                    x2={chart.plotWidth}
-                    y1={l.y}
-                    y2={l.y}
-                    stroke={l.name === 'Entry' ? MUTED : LOOK[l.name].ink}
-                    strokeWidth={1.25}
-                    strokeDasharray={l.name === 'Entry' ? '3 4' : undefined}
-                  />
-                ))}
-              <Path
-                d={chart.d}
-                stroke={BLUE}
-                strokeWidth={2}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <Circle cx={chart.last.x} cy={chart.last.y} r={4.5} fill={BLUE} stroke={SURFACE} strokeWidth={2} />
-            </Svg>
-            {chart.labels.map((l) => (
-              <View
-                key={l.name}
-                pointerEvents="none"
-                style={{
-                  position: 'absolute',
-                  left: 0,
-                  right: 0,
-                  top: l.labelY - LABEL_HEIGHT / 2,
-                  height: LABEL_HEIGHT,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'flex-end',
-                }}
-              >
-                <View
-                  style={{
-                    width: GUTTER - 6,
-                    height: LABEL_HEIGHT - 3,
-                    borderRadius: 6,
-                    backgroundColor: LOOK[l.name].soft,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: l.name === 'Now' ? 'center' : 'space-between',
-                    paddingHorizontal: 6,
-                    gap: 4,
-                  }}
-                >
-                  {l.name === 'Now' ? null : (
-                    <Text style={{ color: LOOK[l.name].ink, fontSize: 11, fontWeight: '500' }}>{l.name}</Text>
-                  )}
-                  <Text
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.75}
-                    style={{ color: LOOK[l.name].ink, fontSize: 11.5, fontWeight: '700', flexShrink: 1 }}
-                  >
-                    {price(l.price)}
-                  </Text>
-                </View>
-              </View>
-            ))}
-          </>
-        ) : null}
+        {chart ? <TradeChartView chart={chart} width={width} height={CHART_HEIGHT} /> : null}
       </View>
       <Muted>{history.data?.span === 'week' ? 'The last 7 days' : 'The last 24 hours'}</Muted>
     </View>
@@ -133,7 +55,7 @@ function Chart({ p, levels }: { p: Position; levels: TradeLevels }) {
 function End({ name, level, now, right }: { name: 'Stop' | 'Target'; level: number; now: number; right?: boolean }) {
   return (
     <View style={{ flex: 1, gap: 1, alignItems: right ? 'flex-end' : 'flex-start' }}>
-      <Text style={{ color: LOOK[name].ink, fontSize: 14.5, fontFamily: FONT.bold }}>
+      <Text style={{ color: LOOK_CARD.labels[name].ink, fontSize: 14.5, fontFamily: FONT.bold }}>
         {name} {price(level)}
       </Text>
       <Muted>{awayPct(level, now).toFixed(1)}% away</Muted>
@@ -188,9 +110,11 @@ function Track({ at }: { at: { now: number; entry: number } }) {
 
 /**
  * What a run holds, as a picture: the trade and what it has made, the price with the stop, the entry and
- * the target drawn across it, and how far the price has gone between the stop and the target.
+ * the target drawn across it, how far the price has gone between the stop and the target, and a way to
+ * share it. `real` is whether the run trades real money: a shared practice trade says it is practice.
  */
-export function TradeCard({ p }: { p: Position }) {
+export function TradeCard({ p, real }: { p: Position; real: boolean }) {
+  const [sharing, setSharing] = useState(false)
   const levels = tradeLevels(p)
   const at = between(levels, p.markPrice)
   const words = progressWords(levels, p.markPrice)
@@ -199,10 +123,7 @@ export function TradeCard({ p }: { p: Position }) {
     <Card style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ color: INK, fontSize: 17, fontFamily: FONT.bold }}>
-            {p.side === 'long' ? 'Long' : 'Short'} {p.instrument.symbol ?? p.instrumentKey}
-            {p.leverage > 1 ? ` ${p.leverage}×` : ''}
-          </Text>
+          <Text style={{ color: INK, fontSize: 17, fontFamily: FONT.bold }}>{tradeName(p)}</Text>
           <Muted>
             {qty(p.qty)} at {price(p.entryPrice)}, now {price(p.markPrice)}
           </Muted>
@@ -233,6 +154,15 @@ export function TradeCard({ p }: { p: Position }) {
       ) : (
         <Muted>This trade has no stop and no take profit.</Muted>
       )}
+
+      <Button
+        small
+        kind="secondary"
+        title="Share on X"
+        icon={<Ionicons name="logo-x" size={15} color={INK} />}
+        onPress={() => setSharing(true)}
+      />
+      {sharing ? <ShareTrade p={p} real={real} onClose={() => setSharing(false)} /> : null}
     </Card>
   )
 }
