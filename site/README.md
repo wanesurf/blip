@@ -30,5 +30,6 @@ where the `afterhouragent.xyz` domain is managed.
   shape of the Seeker's screen, with a status bar drawn above the app and a gesture bar below it. Replace a
   file to change a screen.
 - The phone around them, `assets/img/seeker-frame.webp`, is cut from "Seeker Press 23" in Solana Mobile's
-  Seeker press kit, with the screen left open.
+  Seeker press kit, with the screen left open. `seeker-back.webp` is the back of the phone, cut from "Seeker Press 3"
+  in the same kit: the phone shows it first, then turns round.
 - `og.png` is the picture shown when the link is shared.

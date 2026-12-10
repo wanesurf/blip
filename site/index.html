@@ -449,6 +449,28 @@
         background: url('assets/img/seeker-frame.webp') center / 100% 100% no-repeat;
         pointer-events: none;
       }
+      /* It arrives on its back, so you can tell which phone it is, then turns round to show the app. */
+      .phone.turns {
+        transform-style: preserve-3d;
+        transform: perspective(1400px) rotateY(0deg);
+        transition: transform 1.2s cubic-bezier(0.3, 0.1, 0.2, 1);
+      }
+      .phone.turns.back {
+        transform: perspective(1400px) rotateY(-180deg);
+      }
+      .phone.turns::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url('assets/img/seeker-back.webp') center / 100% 100% no-repeat;
+        transform: rotateY(180deg);
+      }
+      .phone.turns::before,
+      .phone.turns::after,
+      .phone.turns img {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
       .phone img {
         position: absolute;
         left: 5%;
@@ -817,6 +839,7 @@
         }
         .eyes,
         .step,
+        .phone,
         .phone img,
         .btn {
           transition: none;
@@ -1155,6 +1178,24 @@
             { rootMargin: '-45% 0px -45% 0px' },
           )
           steps.forEach((s) => seen.observe(s))
+        }
+
+        // The phone starts on its back, the side that says Seeker, and turns round once you reach it.
+        if ('IntersectionObserver' in window && !calm) {
+          const turning = [document.getElementById('phone'), document.querySelector('.step .phone')].filter(Boolean)
+          const reveal = new IntersectionObserver(
+            (entries) =>
+              entries.forEach((e) => {
+                if (!e.isIntersecting) return
+                reveal.unobserve(e.target)
+                setTimeout(() => e.target.classList.remove('back'), 900)
+              }),
+            { threshold: 0.6 },
+          )
+          turning.forEach((p) => {
+            p.classList.add('turns', 'back')
+            reveal.observe(p)
+          })
         }
 
         // Blip looks at where you point.
