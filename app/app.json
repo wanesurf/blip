@@ -1,0 +1,75 @@
+{
+  "expo": {
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#D4E096",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
+      "package": "xyz.afterhours.blip",
+      "predictiveBackGestureEnabled": false,
+      "permissions": ["android.permission.POST_NOTIFICATIONS"],
+      "versionCode": 1
+    },
+    "experiments": {
+      "reactCompiler": true,
+      "typedRoutes": true
+    },
+    "icon": "./assets/images/icon.png",
+    "ios": {
+      "bundleIdentifier": "xyz.afterhours.blip"
+    },
+    "name": "Blip",
+    "orientation": "portrait",
+    "plugins": [
+      [
+        "expo-dev-client",
+        {
+          "showMenuAtLaunch": false,
+          "skipOnboarding": true
+        }
+      ],
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "android": {
+            "image": "./assets/images/splash-icon.png",
+            "imageWidth": 160
+          },
+          "backgroundColor": "#FFFFFF"
+        }
+      ],
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "color": "#3D9BF5",
+          "defaultChannel": "alerts",
+          "icon": "./assets/images/notification-icon.png"
+        }
+      ],
+      "expo-secure-store",
+      "expo-web-browser"
+    ],
+    "scheme": "blip",
+    "slug": "blip",
+    "userInterfaceStyle": "light",
+    "version": "1.0.0",
+    "web": {
+      "favicon": "./assets/images/favicon.png",
+      "output": "static"
+    },
+    "backgroundColor": "#FFFFFF",
+    "extra": {
+      "privyAppId": "cmvf0idet00ak0gjxfrniouii",
+      "privyClientId": "",
+      "eas": {
+        "projectId": "9f283d09-2b96-4eac-af78-ca173b3db5f1"
+      }
+    }
+  }
+}

@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Blip: your coins move</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Bricolage";
+        font-weight: 500;
+        src: url("assets/fonts/BricolageGrotesque_500Medium.ttf");
+      }
+      @font-face {
+        font-family: "Bricolage";
+        font-weight: 600;
+        src: url("assets/fonts/BricolageGrotesque_600SemiBold.ttf");
+      }
+      @font-face {
+        font-family: "Bricolage";
+        font-weight: 700;
+        src: url("assets/fonts/BricolageGrotesque_700Bold.ttf");
+      }
+      @font-face {
+        font-family: "Bricolage";
+        font-weight: 800;
+        src: url("assets/fonts/BricolageGrotesque_800ExtraBold.ttf");
+      }
+      /* The app's own colours (app/src/ui/theme.ts). Amber is the News robot's light and is used for nothing else. */
+      :root {
+        --night: #14161b;
+        --night-2: #20232b;
+        --night-line: #343843;
+        --on-night: #f3f4f6;
+        --on-night-muted: #a3a9b4;
+        --day: #ffffff;
+        --ink: #14161b;
+        --muted: #676d78;
+        --surface: #f3f4f6;
+        --amber: #ffbe3d;
+        --red: #ff6a62;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--night);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--night);
+        font-family: "Bricolage", sans-serif;
+        font-weight: 600;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+      }
+      .w {
+        display: inline-block;
+      }
+
+      /* Titles */
+      .title {
+        position: absolute;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.04;
+      }
+      .quiet {
+        position: absolute;
+        font-weight: 500;
+        line-height: 1.25;
+      }
+      .on-night {
+        color: var(--on-night);
+      }
+      .on-night.quiet {
+        color: var(--on-night-muted);
+      }
+      .on-day {
+        color: var(--ink);
+      }
+      .on-day.quiet {
+        color: var(--muted);
+      }
+      .hot {
+        color: var(--amber);
+      }
+      .col {
+        left: 1290px;
+        width: 560px;
+        font-size: 66px;
+      }
+      .col.quiet {
+        font-size: 34px;
+      }
+
+      /* Scene 1: the night watch */
+      #stamp {
+        left: 120px;
+        top: 96px;
+        font-size: 38px;
+      }
+      #price {
+        position: absolute;
+        left: 120px;
+        top: 150px;
+        display: flex;
+        align-items: baseline;
+        gap: 28px;
+        color: var(--on-night);
+      }
+      #price-coin {
+        font-size: 46px;
+        font-weight: 700;
+        color: var(--on-night-muted);
+      }
+      #price-now {
+        font-size: 124px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      #drop {
+        position: absolute;
+        left: 120px;
+        top: 296px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 46px;
+        font-weight: 700;
+        color: var(--red);
+      }
+      #chart {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      #t1 {
+        left: 120px;
+        top: 812px;
+        font-size: 80px;
+      }
+      #q1 {
+        left: 120px;
+        top: 926px;
+        font-size: 40px;
+      }
+
+      /* Scene 2: the phone on the bedside, locked */
+      #lock-pos {
+        position: absolute;
+        left: 130px;
+        top: 100px;
+        width: 0;
+        height: 0;
+      }
+      #lock-phone {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 417px;
+        height: 910px;
+        border-radius: 54px;
+        background: #0a0b0e;
+        border: 2px solid var(--night-line);
+      }
+      #lock-screen {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        width: 393px;
+        height: 886px;
+        border-radius: 42px;
+        overflow: hidden;
+        background: linear-gradient(180deg, #232733 0%, #16181e 70%);
+        color: var(--on-night);
+      }
+      .cam {
+        position: absolute;
+        left: 50%;
+        top: 14px;
+        width: 12px;
+        height: 12px;
+        margin-left: -6px;
+        border-radius: 50%;
+        background: #000;
+      }
+      #lock-date {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 78px;
+        text-align: center;
+        font-size: 17px;
+        font-weight: 500;
+        color: var(--on-night-muted);
+      }
+      #lock-clock {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 96px;
+        text-align: center;
+        font-size: 104px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+      #note {
+        position: absolute;
+        left: 14px;
+        top: 300px;
+        width: 365px;
+        padding: 14px 16px 16px;
+        border-radius: 26px;
+        background: var(--surface);
+        color: var(--ink);
+      }
+      #note-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      #note-head img {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+      }
+      #note-title {
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      #note-body {
+        margin-top: 3px;
+        font-size: 14.5px;
+        font-weight: 500;
+        line-height: 1.3;
+        color: #3b4049;
+      }
+      #flood {
+        position: absolute;
+        left: 177px;
+        top: 662px;
+        width: 657px;
+        height: 200px;
+        border-radius: 47px;
+        background: var(--surface);
+      }
+      #t2a {
+        left: 990px;
+        top: 176px;
+        font-size: 76px;
+      }
+      #t2b {
+        left: 990px;
+        top: 270px;
+        font-size: 76px;
+      }
+
+      /* The day stage: the phone with the app in it */
+      #phone-pos {
+        position: absolute;
+        left: 110px;
+        top: 85px;
+        width: 0;
+        height: 0;
+      }
+      #phone {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 417px;
+        height: 910px;
+        border-radius: 54px;
+        background: #0a0b0e;
+        box-shadow: 0 40px 90px rgba(20, 22, 27, 0.22);
+      }
+      #screen {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        width: 393px;
+        height: 886px;
+        border-radius: 42px;
+        overflow: hidden;
+        background: #fff;
+      }
+      #status {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 393px;
+        height: 34px;
+        background: #fff;
+        z-index: 30;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      #status span {
+        position: absolute;
+        left: 26px;
+        top: 11px;
+      }
+      #status i {
+        position: absolute;
+        right: 26px;
+        top: 13px;
+        width: 22px;
+        height: 11px;
+        border-radius: 3px;
+        background: var(--ink);
+      }
+      #app {
+        position: absolute;
+        left: 0;
+        top: 34px;
+        width: 393px;
+        height: 852px;
+        overflow: hidden;
+      }
+      #app img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 393px;
+        display: block;
+      }
+      #story {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 393px;
+        height: 852px;
+        background: #fff;
+      }
+      #story-window {
+        position: absolute;
+        left: 0;
+        top: 72px;
+        width: 393px;
+        height: 652px;
+        overflow: hidden;
+      }
+      #app #story-foot {
+        top: 724px;
+      }
+      .press {
+        position: absolute;
+        border-radius: 999px;
+        background: rgba(20, 22, 27, 0.22);
+      }
+
+      /* A piece of the app, brought forward at about 1.6 times its size */
+      .iso {
+        position: absolute;
+        border-radius: 22px;
+        background: #fff;
+      }
+      .iso img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        display: block;
+        border-radius: 22px;
+      }
+      #trace-cover {
+        position: absolute;
+        left: 12px;
+        top: 40px;
+        width: 336px;
+        height: 81px;
+        background: #f3f4f6;
+      }
+
+      /* The News robot */
+      #bot-pos,
+      #bot-arc,
+      #bot-tilt,
+      #bot-squash,
+      #bot-breath {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+      }
+      #bot-shadow {
+        position: absolute;
+        left: -170px;
+        top: -26px;
+        width: 340px;
+        height: 44px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(20, 22, 27, 0.26), rgba(20, 22, 27, 0));
+      }
+      #bot-body,
+      #bot-face {
+        position: absolute;
+        left: -210px;
+        top: -468px;
+        width: 420px;
+        height: 468px;
+        display: block;
+      }
+      #bot-line {
+        filter: drop-shadow(0 0 22px rgba(255, 190, 61, 0.6));
+      }
+      .beam {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 10px;
+        border-radius: 5px;
+        background: repeating-linear-gradient(
+          90deg,
+          var(--amber) 0 40px,
+          transparent 40px 58px,
+          var(--amber) 58px 68px,
+          transparent 68px 86px
+        );
+      }
+
+      /* Opening logos */
+      #logos {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 430px;
+        height: 220px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 90px;
+      }
+      #logos .logo {
+        width: 640px;
+        height: 220px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #logos .logo img {
+        display: block;
+        margin-top: 30px;
+      }
+      #logos .logo:last-child img {
+        margin-top: 55px;
+      }
+      #logos .quiet {
+        position: static;
+        font-size: 32px;
+      }
+      #logos i {
+        width: 2px;
+        height: 150px;
+        background: #343843;
+      }
+
+      /* End card */
+      #lockup {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 520px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 30px;
+      }
+      #lockup img {
+        width: 150px;
+        height: 150px;
+        border-radius: 36px;
+        display: block;
+      }
+      #wordmark {
+        font-size: 170px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--on-night);
+      }
+      #claim {
+        left: 0;
+        right: 0;
+        top: 730px;
+        text-align: center;
+        font-size: 50px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      #sub1,
+      #sub2 {
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 32px;
+      }
+      #sub1 {
+        top: 852px;
+      }
+      #sub2 {
+        top: 900px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080">
+      <!-- The ground: night, flooded to day when the notification is opened, and back for the end card. -->
+      <div id="ground" class="clip" data-start="0" data-duration="30" data-track-index="0" style="z-index: 0">
+        <div id="ground-day" class="layer" style="background: var(--day)"></div>
+      </div>
+
+      <!-- Opening: whose data it runs on and whose phone it is built for. -->
+      <div id="intro" class="clip" data-start="0" data-duration="1.9" data-track-index="4" style="z-index: 5">
+        <div id="logos">
+          <div class="logo">
+            <img src="assets/logos/coingecko-api.png" alt="CoinGecko API" style="height: 104px" />
+            <div class="quiet on-night">Market data</div>
+          </div>
+          <i></i>
+          <div class="logo">
+            <img src="assets/logos/solana-mobile.png" alt="Solana Mobile" style="height: 54px" />
+            <div class="quiet on-night">Built for the Seeker</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Night: the robot watches the price, then the phone buzzes. -->
+      <div id="night" class="clip" data-start="0" data-duration="9.1" data-track-index="1" style="z-index: 2">
+        <div id="night-in" class="layer">
+          <div id="n1" class="layer">
+            <div id="stamp" class="quiet on-night">1:47 AM</div>
+            <div id="price"><span id="price-coin">SOL</span><span id="price-now">$66.38</span></div>
+            <div id="drop">
+              <svg width="34" height="28" viewBox="0 0 34 28"><path d="M3 3h28L17 25z" fill="#ff6a62" stroke="#ff6a62" stroke-width="5" stroke-linejoin="round" /></svg>
+              <span>5.5% in an hour</span>
+            </div>
+            <svg id="chart" viewBox="0 0 1920 1080">
+              <path id="chart-calm" fill="none" stroke="#a3a9b4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="chart-fall" fill="none" stroke="#ff6a62" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle id="chart-head" r="10" fill="#f3f4f6" />
+            </svg>
+            <div id="t1" class="title on-night" data-words><span class="hot">5.2×</span> its usual hourly move</div>
+          </div>
+
+          <div id="n2" class="layer" data-layout-allow-overflow>
+            <div id="lock-pos">
+              <div id="lock-phone">
+                <div id="lock-screen">
+                  <div class="cam"></div>
+                  <div id="lock-date" data-layout-ignore>Wed, Dec 9</div>
+                  <div id="lock-clock">1:47</div>
+                  <div id="note">
+                    <div id="note-in">
+                      <div id="note-head" data-layout-ignore><img src="assets/bot/blip-icon.png" alt="" /><span>Blip</span><span>now</span></div>
+                      <div id="note-title">
+                        <span>SOL ·</span>
+                        <svg width="13" height="11" viewBox="0 0 34 28"><path d="M3 3h28L17 25z" fill="#14161b" stroke="#14161b" stroke-width="5" stroke-linejoin="round" /></svg>
+                        <span>down 5.5% in an hour</span>
+                      </div>
+                      <div id="note-body" data-layout-ignore>5.2 times its usual hourly move. Tap for the AI's read. Data by CoinGecko.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="t2a" class="title on-night" data-words>Only when it's big</div>
+            <div id="flood"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day: the app itself. Every screen here is the real app, captured from its own code with sample data. -->
+      <div id="day" class="clip" data-start="8.7" data-duration="17.2" data-track-index="2" style="z-index: 3">
+        <div id="day-in" class="layer">
+          <div id="phone-pos">
+            <div id="phone">
+              <div id="screen">
+                <div id="status" data-layout-ignore><span>1:47</span><i></i></div>
+                <div id="app">
+                  <img id="scr-reading" src="assets/screens/reading.png" alt="" />
+                  <div id="story">
+                    <div id="story-window"><img id="story-page" data-layout-allow-overflow src="assets/screens/story-page.png" alt="" /></div>
+                    <img id="story-head" src="assets/screens/story-head.png" alt="" />
+                    <img id="story-foot" src="assets/screens/story-foot.png" alt="" />
+                    <div id="press-draw" class="press" style="left: 20px; top: 744px; width: 353px; height: 56px"></div>
+                  </div>
+                  <img id="scr-drawing" src="assets/screens/drawing.png" alt="" />
+                  <img id="scr-build-1" src="assets/screens/build-3.png" alt="" />
+                  <img id="scr-build-2" src="assets/screens/build-8.png" alt="" />
+                  <div id="press-signin" class="press" style="left: 20px; top: 762px; width: 353px; height: 56px"></div>
+                  <img id="scr-signin" src="assets/screens/sign-in.png" alt="" />
+                  <img id="scr-start" src="assets/screens/user-start.png" alt="" />
+                  <div id="press-start" class="press" style="left: 20px; top: 762px; width: 353px; height: 56px"></div>
+                  <img id="scr-run" src="assets/screens/run.png" alt="" />
+                  <img id="scr-news" src="assets/screens/news.png" alt="" />
+                </div>
+                <div class="cam" style="z-index: 31"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="x-read" class="iso" style="left: 142px; top: 333px; width: 353px; height: 363px; background: none"><img src="assets/screens/x-read.png" alt="" /></div>
+          <div id="x-check" class="iso" style="left: 142px; top: 359px; width: 353px; height: 406px; background: none">
+            <img src="assets/screens/x-check.png" alt="" />
+            <div id="trace-cover"></div>
+          </div>
+          <div id="x-rules" class="iso" style="left: 142px; top: 432px; width: 353px; height: 416px; background: none">
+            <img src="assets/screens/x-rules-1.png" alt="" />
+            <img id="x-rules-full" src="assets/screens/x-rules.png" alt="" />
+          </div>
+          <div id="x-signin" class="iso" style="left: 130px; top: 471px; width: 377px; height: 220px">
+            <img src="assets/screens/x-signin.png" alt="" />
+            <div id="press-wallet" class="press" style="left: 12px; top: 152px; width: 353px; height: 54px"></div>
+          </div>
+          <div id="x-run" class="iso" style="left: 130px; top: 301px; width: 377px; height: 288px"><img src="assets/screens/x-run.png" alt="" /></div>
+
+          <div id="x-news" class="iso" style="left: 130px; top: 555px; width: 377px; height: 292px"><img src="assets/screens/x-news.png" alt="" /></div>
+
+          <div id="t3a" class="title col on-day" style="top: 150px" data-words>The AI reads the move</div>
+          <div id="t4" class="title col on-day" style="top: 150px" data-words>Check it yourself</div>
+          <div id="q4" class="quiet col on-day" style="top: 318px" data-words>Data by CoinGecko</div>
+          <div id="t5b" class="title col on-day" style="top: 150px" data-words>One tap draws the rules</div>
+          <div id="t6a" class="title col on-day" style="top: 150px" data-words>Sign in with the phone's wallet</div>
+          <div id="t6b" class="title col on-day" style="top: 150px" data-words>Start with practice money</div>
+          <div id="t7" class="title col on-day" style="top: 150px" data-words>It reads the headlines too</div>
+        </div>
+      </div>
+
+      <!-- End card -->
+      <div id="end" class="clip" data-start="25.3" data-duration="4.7" data-track-index="3" style="z-index: 4">
+        <div id="end-in" class="layer">
+          <div id="lockup">
+            <img id="mark" src="assets/bot/blip-icon.png" alt="" />
+            <div id="wordmark"><span class="w">B</span><span class="w">l</span><span class="w">i</span><span class="w">p</span></div>
+          </div>
+          <div id="claim" class="title on-night" data-words>Your coins move. Blip tells you why, and what to do about it.</div>
+          <div id="sub1" class="quiet on-night" data-words>An Android app for the Solana Seeker</div>
+          <div id="sub2" class="quiet on-night" data-words>Data by CoinGecko. Trades on Phoenix.</div>
+        </div>
+      </div>
+
+      <!-- The star: the News robot. Its body is the app's own art; its face is the amber ticker, drawn here. -->
+      <div id="bot" class="clip" data-start="0" data-duration="30" data-track-index="5" style="z-index: 40" data-layout-allow-overlap>
+        <div id="beam-1" class="beam"></div>
+        <div id="beam-2" class="beam"></div>
+        <div id="beam-3" class="beam"></div>
+        <div id="beam-4" class="beam"></div>
+        <div id="beam-5" class="beam"></div>
+        <div id="bot-pos">
+          <div id="bot-shadow"></div>
+          <div id="bot-arc">
+            <div id="bot-tilt">
+              <div id="bot-squash">
+                <div id="bot-breath">
+                  <img id="bot-body" src="assets/bot/news-body.png" alt="" />
+                  <svg id="bot-face" viewBox="0 0 1304 1454">
+                    <path id="bot-line" fill="none" stroke="#ffbe3d" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="90 44 22 44" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sound: a music bed, and a few effects on things that happen on screen. No voice. -->
+      <audio id="music" class="clip" src="assets/music/bed.mp3" data-timeline-role="music" data-start="0" data-duration="30" data-volume="1" data-track-index="7"></audio>
+      <audio id="sfx-notify" class="clip" src="assets/sfx/notification.mp3" data-start="6.02" data-duration="2.4" data-volume="0.7" data-track-index="10"></audio>
+      <audio id="sfx-tap-1" class="clip" src="assets/sfx/click-soft.mp3" data-start="8.02" data-duration="0.36" data-volume="0.9" data-track-index="8"></audio>
+      <audio id="sfx-open" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="8.12" data-duration="0.57" data-volume="0.5" data-track-index="9"></audio>
+      <audio id="sfx-tap-2" class="clip" src="assets/sfx/click-soft.mp3" data-start="15.02" data-duration="0.36" data-volume="0.9" data-track-index="8"></audio>
+      <audio id="sfx-tap-3" class="clip" src="assets/sfx/click-soft.mp3" data-start="18.02" data-duration="0.36" data-volume="0.9" data-track-index="8"></audio>
+      <audio id="sfx-tap-4" class="clip" src="assets/sfx/click-soft.mp3" data-start="19.52" data-duration="0.36" data-volume="0.9" data-track-index="8"></audio>
+      <audio id="sfx-tap-5" class="clip" src="assets/sfx/click-soft.mp3" data-start="21.02" data-duration="0.36" data-volume="0.9" data-track-index="8"></audio>
+      <audio id="sfx-close" class="clip" src="assets/sfx/whoosh.mp3" data-start="25.3" data-duration="0.57" data-volume="0.45" data-track-index="9"></audio>
+      <audio id="sfx-mark" class="clip" src="assets/sfx/pop.mp3" data-start="26.02" data-duration="0.72" data-volume="0.6" data-track-index="8"></audio>
+    </div>
+
+    <script src="film.js"></script>
+  </body>
+</html>

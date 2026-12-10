@@ -1,0 +1,31 @@
+Blip
+Copyright 2026 the Blip authors
+
+The code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The app was started from Solana Mobile's expo-kit-wallet template, which is licensed under the
+Apache License, Version 2.0.
+
+Files that are not covered by that licence
+------------------------------------------
+
+Typeface
+  video/assets/fonts/BricolageGrotesque_*.ttf
+  Bricolage Grotesque, licensed under the SIL Open Font License 1.1 (video/assets/fonts/OFL.txt).
+  The app loads the same typeface from the @expo-google-fonts/bricolage-grotesque package.
+
+Other companies' logos
+  app/assets/logos/solana-mobile-mark.png, video/assets/logos/solana-mobile.png: Solana Mobile.
+  video/assets/logos/coingecko-api.png: CoinGecko.
+  The coin and company logos that appear in the screenshots (store/screenshots, video/assets/screens).
+  These are trademarks of their owners. They are here to name those companies and to credit
+  CoinGecko's data, and they are not licensed under the Apache License.
+
+Music
+  video/assets/music/bed.mp3 was generated with MusicGen (small). That model's weights are licensed
+  CC BY-NC 4.0, so the file is for non-commercial use and is not licensed under the Apache License.
+  Replace it with a track you hold the rights to before any commercial use.
+
+Market data
+  Market data shown in the app comes from CoinGecko and is credited where it is shown
+  ("Data by CoinGecko").
