@@ -136,8 +136,8 @@ The layer has five steps. An app can use all of them or only some.
 | **Run**    | The rules running on practice or real money, and a way to stop them     | Start, and the Runs tab      | `POST /deployments`, `POST /deployments/:id/kill` |
 | **Notify** | A message when a followed coin moves or a run trades                    | Notifications, the Coins tab | `PUT /me/coin-alerts`, `PUT /me/phone`            |
 
-Every request Blip makes is in one file of 150 lines, [`app/src/lib/api.ts`](app/src/lib/api.ts). The rest of
-the app is screens.
+Every request Blip makes to Afterhours is in one file of 150 lines, [`app/src/lib/api.ts`](app/src/lib/api.ts).
+The rest of the app is screens, sign-in and notifications.
 
 The Afterhours API is not open to everyone yet; access is arranged app by app. To bring this layer into your
 product, contact Helwan Mandé on X: [@helwan_mande](https://x.com/helwan_mande).
