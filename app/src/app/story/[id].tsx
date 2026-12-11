@@ -7,16 +7,7 @@ import { api, ApiError } from '@/lib/api'
 import { useAuth, useTradingWallet } from '@/lib/auth'
 import { ago, errorText, pct, price } from '@/lib/format'
 import { COINGECKO_CREDIT, isJoltId } from '@/lib/market-check'
-import { followedMarkets } from '@/lib/follow'
-import {
-  refreshMoney,
-  useCoinBriefs,
-  useMarkets,
-  usePhoenix,
-  usePractice,
-  useSolana,
-  useStoryRead,
-} from '@/lib/queries'
+import { refreshMoney, usePhoenix, usePractice, useSolana, useStoryRead } from '@/lib/queries'
 import { amountChoices, moneyFor, walletStep, type Money } from '@/lib/setup'
 import { phoenixName } from '@/lib/stories'
 import type { Built, NewsIdea, StoryHead } from '@/lib/types'
@@ -105,8 +96,8 @@ function Headline({
 }
 
 /**
- * The glass while the AI works: the robot thinking, and what it's doing. With `coingecko`, CoinGecko's
- * figures are part of what it reads: its mark crosses the robot's glass, and its logo sits under the words.
+ * The glass while the AI works: the robot thinking, and what it's doing. With `coingecko` (every read),
+ * CoinGecko's mark crosses the robot's glass and its logo sits under the words.
  */
 function Working({ title, detail, coingecko = false }: { title: string; detail: string; coingecko?: boolean }) {
   return (
@@ -404,13 +395,6 @@ export default function StoryScreen() {
   // The coin by the name Phoenix lists it (the news can call it something else: crude is CL there).
   const name = phoenixName(idea?.marketKey) ?? idea?.coin ?? coin
   const move = isJoltId(itemId)
-  // Whether CoinGecko's figures go into this read, known before it comes back: a price move is found in
-  // them, and a story's coin has them when CoinGecko lists it (it has none for oil, gold or currencies).
-  const markets = useMarkets()
-  const briefs = useCoinBriefs()
-  const market = coin ? followedMarkets([coin], markets.data ?? [])[0] : undefined
-  const coingecko = move || Boolean(market && briefs.data?.[market.instrumentKey])
-
   // The read can be older than the screen; "x ago" keeps up.
   const [, tick] = useState(0)
   useEffect(() => {
@@ -466,7 +450,7 @@ export default function StoryScreen() {
               ? "The AI checks it against the coin's week and the forecast. A few seconds."
               : 'The AI checks it against the price, the market and the forecast. A few seconds.'
           }
-          coingecko={coingecko}
+          coingecko
         />
       ) : read.error ? (
         <Problem error={read.error} onRetry={() => void read.refetch()} />
