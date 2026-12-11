@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Image, View } from 'react-native'
+import { AccessibilityInfo, Animated, Easing, Image, Platform, View, type ImageSourcePropType } from 'react-native'
 import Svg, { Circle, G, Line, Path, Polygon, Rect } from 'react-native-svg'
 
 /**
@@ -30,8 +30,24 @@ const TEAM = require('../../assets/bots/team-320.webp')
 /** The body art is 1304 × 1454; the glass is centred at (651, 606). */
 const ART = { w: 1304, h: 1454 }
 const C = { x: 651, y: 606 }
+/** The glass inside its rim, in the art's units: what a rider is clipped to. */
+const GLASS = { x: 262, y: 318, w: 778, h: 576, r: 236 }
+/** How wide a rider is on the glass, and how long one crossing takes. */
+const RIDER = 320
+const CROSSING_MS = 2000
 
-export function Mascot({ bot = 'lead', state = 'idle', size = 64 }: { bot?: BotId; state?: BotState; size?: number }) {
+export function Mascot({
+  bot = 'lead',
+  state = 'idle',
+  size = 64,
+  carry,
+}: {
+  bot?: BotId
+  state?: BotState
+  size?: number
+  /** A round picture that crosses the glass from left to right, over and over: whose data the robot is reading. */
+  carry?: ImageSourcePropType
+}) {
   const L = BOTS[bot].light
   const [blink, setBlink] = useState(false)
   const [tick, setTick] = useState(0)
@@ -71,6 +87,67 @@ export function Mascot({ bot = 'lead', state = 'idle', size = 64 }: { bot?: BotI
       <Svg width={size} height={height} viewBox={`0 0 ${ART.w} ${ART.h}`} style={{ position: 'absolute' }}>
         <Face bot={bot} L={L} state={state} blink={blink} tick={tick} />
       </Svg>
+      {carry ? <Rider source={carry} k={size / ART.w} /> : null}
+    </View>
+  )
+}
+
+/**
+ * The picture crossing the glass. It is clipped to the glass, so it comes out from behind the rim on the
+ * left and goes in behind it on the right. It stays in the middle when the phone asks for less motion.
+ */
+function Rider({ source, k }: { source: ImageSourcePropType; k: number }) {
+  // Made once and never replaced: state, not a ref, because the style reads it while rendering.
+  const [along] = useState(() => new Animated.Value(0.5))
+  useEffect(() => {
+    let alive = true
+    let loop: Animated.CompositeAnimation | undefined
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((still) => {
+        if (!alive || still) return
+        along.setValue(0)
+        loop = Animated.loop(
+          Animated.timing(along, {
+            toValue: 1,
+            duration: CROSSING_MS,
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: Platform.OS !== 'web',
+          }),
+        )
+        loop.start()
+      })
+    return () => {
+      alive = false
+      loop?.stop()
+    }
+  }, [along])
+
+  const width = GLASS.w * k
+  const height = GLASS.h * k
+  const d = RIDER * k
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        left: GLASS.x * k,
+        top: GLASS.y * k,
+        width,
+        height,
+        borderRadius: GLASS.r * k,
+        overflow: 'hidden',
+      }}
+    >
+      <Animated.Image
+        source={source}
+        style={{
+          position: 'absolute',
+          top: (height - d) / 2,
+          width: d,
+          height: d,
+          transform: [{ translateX: along.interpolate({ inputRange: [0, 1], outputRange: [-d, width] }) }],
+        }}
+      />
     </View>
   )
 }

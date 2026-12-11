@@ -23,6 +23,8 @@ Other companies' logos
   site/assets/img).
   These are trademarks of their owners. They are here to name those companies and to credit
   CoinGecko's data, and they are not licensed under the Apache License.
+  The app shows CoinGecko's logo and mark where its data is used (app/assets/logos/coingecko-api.png,
+  app/assets/logos/coingecko-mark.png), on the same terms.
 
 Music
   video/assets/music/bed.mp3 was generated with MusicGen (small). That model's weights are licensed

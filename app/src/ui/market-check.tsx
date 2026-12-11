@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Linking, Pressable, Text, View } from 'react-native'
+import { Image, Linking, Pressable, Text, View } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
 
 import { compactUsd, pct, price } from '@/lib/format'
@@ -7,7 +7,11 @@ import { COINGECKO_CREDIT, COINGECKO_URL, rangeWords, rankWords, sparkPath } fro
 import type { MarketCheck } from '@/lib/types'
 
 import { H2, Muted } from './kit'
-import { FONT, GREEN, INK, LINE, MUTED, R, RED, SURFACE } from './theme'
+import { FONT, GREEN, INK, LINE, MUTED, ON_GLASS_MUTED, R, RED, SURFACE } from './theme'
+
+/** CoinGecko's mark on its own (the gecko in its circle), and its logo as written on a dark ground. */
+export const COINGECKO_MARK = require('../../assets/logos/coingecko-mark.png')
+const COINGECKO_LOGO = require('../../assets/logos/coingecko-api.png')
 
 /**
  * CoinGecko's part of a read, and of a run: the coin's week as a line, how far it has moved, and how much
@@ -28,6 +32,24 @@ export function CoinGeckoCredit({ url = COINGECKO_URL, text = COINGECKO_CREDIT }
       style={({ pressed }) => ({ alignSelf: 'flex-start', opacity: pressed ? 0.6 : 1 })}
     >
       <Text style={{ color: MUTED, fontSize: 13, textDecorationLine: 'underline' }}>{text}</Text>
+    </Pressable>
+  )
+}
+
+/** The same credit with CoinGecko's logo, for the dark glass. It opens CoinGecko too. */
+export function CoinGeckoLogo() {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={COINGECKO_CREDIT}
+      accessibilityHint="Opens CoinGecko in your browser"
+      hitSlop={10}
+      onPress={() => void Linking.openURL(COINGECKO_URL).catch(() => undefined)}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: pressed ? 0.6 : 1 })}
+    >
+      <Text style={{ color: ON_GLASS_MUTED, fontSize: 13 }}>Data by</Text>
+      {/* The file is 554 by 96. */}
+      <Image source={COINGECKO_LOGO} style={{ width: 115, height: 20 }} resizeMode="contain" />
     </Pressable>
   )
 }
