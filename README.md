@@ -21,12 +21,7 @@ strategy with a stop that you can start in three taps.
 - **Build on it:** Blip is the reference app for Afterhours, the automation layer behind it.
   [Bring that layer into your own app](#build-your-own-on-afterhours).
 
-<p>
-  <img src="store/screenshots/screenshot-1-news.png" width="190" alt="News: the lead story and the latest on Phoenix's markets">
-  <img src="store/screenshots/screenshot-2-ai-read.png" width="190" alt="The AI's read of a story, ending in one strategy">
-  <img src="store/screenshots/screenshot-4-market-check.png" width="190" alt="The market check: the coin's figures from CoinGecko">
-  <img src="store/screenshots/screenshot-3-rules.png" width="190" alt="The strategy drawn as rules, with Start">
-</p>
+<img src="docs/how-it-works.webp" width="100%" alt="Six screens in order: a price jolt on GOLD in News, the AI reading it, its verdict, the market check from CoinGecko, the strategy in words, and the same strategy as rules with Start">
 
 ## Why it exists
 
